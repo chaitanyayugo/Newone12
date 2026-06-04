@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Hero Animation - Coder Boy</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      overflow-x: hidden;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    /* Hero Container - Full viewport, no scroll */
+    .hero {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      overflow: hidden;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    /* Floor with perspective */
+    .floor {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 30vh;
+      background: linear-gradient(to bottom, #4a4a4a 0%, #2d2d2d 100%);
+      transform-origin: bottom;
+      transform: perspective(800px) rotateX(25deg);
+      z-index: 1;
+    }
+
+    /* Desk & Chair Container (center-left) */
+    .furniture {
+      position: absolute;
+      bottom: 18vh;
+      left: 25vw;
+      z-index: 3;
+      transform-style: preserve-3d;
+    }
+
+    /* Desk */
+    .desk {
+      width: 180px;
+      height: 80px;
+      background: #8B4513;
+      border-radius: 8px 8px 0 0;
+      position: relative;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+    }
+
+    .desk::before {
+      content: '';
+      position: absolute;
+      bottom: -40px;
+      left: 10px;
+      width: 20px;
+      height: 40px;
+      background: #654321;
+    }
+
+    .desk::after {
+      content: '';
+      position: absolute;
+      bottom: -40px;
+      right: 10px;
+      width: 20px;
+      height: 40px;
+      background: #654321;
+    }
+
+    /* Chair */
+    .chair {
+      position: absolute;
+      bottom: 0;
+      left: 140px;
+      width: 60px;
+      height: 90px;
+      z-index: 2;
+    }
+
+    .chair-seat {
+      position: absolute;
+      bottom: 0;
+      width: 60px;
+      height: 15px;
+      background: #A0522D;
+      border-radius: 4px;
+    }
+
+    .chair-back {
+      position: absolute;
+      bottom: 15px;
+      left: 5px;
+      width: 50px;
+      height: 70px;
+      background: #8B4513;
+      border-radius: 4px 4px 0 0;
+    }
+
+    .chair-leg {
+      position: absolute;
+      bottom: 0;
+      width: 8px;
+      height: 15px;
+      background: #654321;
+    }
+
+    .chair-leg:nth-child(4) { left: 5px; }
+    .chair-leg:nth-child(5) { right: 5px; }
+
+    /* Coder Boy Character */
+    .boy {
+      position: absolute;
+      bottom: 22vh;
+      right: -120px; /* Start off-screen right */
+      width: 80px;
+      height: 140px;
+      z-index: 4;
+      transform-origin: bottom center;
+    }
+
+    /* Boy's body parts (inline SVG-style using divs) */
+    .boy-head {
+      position: absolute;
+      top: 0;
+      left: 20px;
+      width: 40px;
+      height: 45px;
+      background: #FFDAB9;
+      border-radius: 50%;
+      box-shadow: inset -5px -5px 10px rgba(0,0,0,0.1);
+    }
+
+    .boy-hair {
+      position: absolute;
+      top: -5px;
+      left: 18px;
+      width: 44px;
+      height: 20px;
+      background: #4a3728;
+      border-radius: 50% 50% 0 0;
+    }
+
+    .boy-torso {
+      position: absolute;
+      top: 45px;
+      left: 15px;
+      width: 50px;
+      height: 55px;
+      background: #4169E1;
+      border-radius: 8px 8px 0 0;
+    }
+
+    .boy-arm-left {
+      position: absolute;
+      top: 48px;
+      left: -5px;
+      width: 12px;
+      height: 50px;
+      background: #4169E1;
+      border-radius: 6px;
+      transform-origin: top center;
+    }
+
+    .boy-arm-right {
+      position: absolute;
+      top: 48px;
+      left: 73px;
+      width: 12px;
+      height: 50px;
+      background: #4169E1;
+      border-radius: 6px;
+      transform-origin: top center;
+    }
+
+    .boy-leg-left {
+      position: absolute;
+      top: 100px;
+      left: 20px;
+      width: 14px;
+      height: 45px;
+      background: #2F4F4F;
+      border-radius: 6px;
+      transform-origin: top center;
+    }
+
+    .boy-leg-right {
+      position: absolute;
+      top: 100px;
+      left: 46px;
+      width: 14px;
+      height: 45px;
+      background: #2F4F4F;
+      border-radius: 6px;
+      transform-origin: top center;
+    }
+
+    /* Walking animation classes */
+    .walking .boy-leg-left {
+      animation: walkLegLeft 0.6s infinite ease-in-out;
+    }
+
+    .walking .boy-leg-right {
+      animation: walkLegRight 0.6s infinite ease-in-out;
+    }
+
+    .walking .boy-arm-left {
+      animation: walkArmLeft 0.6s infinite ease-in-out;
+    }
+
+    .walking .boy-arm-right {
+      animation: walkArmRight 0.6s infinite ease-in-out;
+    }
+
+    @keyframes walkLegLeft {
+      0%, 100% { transform: rotate(25deg); }
+      50% { transform: rotate(-25deg); }
+    }
+
+    @keyframes walkLegRight {
+      0%, 100% { transform: rotate(-25deg); }
+      50% { transform: rotate(25deg); }
+    }
+
+    @keyframes walkArmLeft {
+      0%, 100% { transform: rotate(-20deg); }
+      50% { transform: rotate(20deg); }
+    }
+
+    @keyframes walkArmRight {
+      0%, 100% { transform: rotate(20deg); }
+      50% { transform: rotate(-20deg); }
+    }
+
+    /* Turning state */
+    .turning {
+      transform-origin: bottom center;
+    }
+
+    /* Sitting state - front-left 45° view */
+    .sitting {
+      transform: rotateY(-45deg) rotateX(10deg) !important;
+    }
+
+    .sitting .boy-torso {
+      transform: translateY(8px) scale(0.95);
+    }
+
+    .sitting .boy-head {
+      transform: translateY(6px) scale(0.95);
+    }
+
+    .sitting .boy-leg-left,
+    .sitting .boy-leg-right {
+      height: 35px;
+      transform: rotate(15deg);
+    }
+
+    .sitting .boy-arm-left,
+    .sitting .boy-arm-right {
+      transform: rotate(70deg);
+      top: 50px;
+    }
+
+    /* Title text */
+    .hero-title {
+      position: absolute;
+      top: 15%;
+      left: 50%;
+      transform: translateX(-50%);
+      color: white;
+      font-size: 3.5rem;
+      font-weight: 700;
+      text-shadow: 2px 2px 10px rgba(0,0,0,0.3);
+      z-index: 5;
+      text-align: center;
+    }
+
+    .hero-subtitle {
+      position: absolute;
+      top: 22%;
+      left: 50%;
+      transform: translateX(-50%);
+      color: rgba(255,255,255,0.9);
+      font-size: 1.4rem;
+      z-index: 5;
+    }
+  </style>
+</head>
+<body>
+  <section class="hero">
+    <h1 class="hero-title">Welcome to My Portfolio</h1>
+    <p class="hero-subtitle">Where Code Meets Creativity</p>
+    
+    <div class="floor"></div>
+    
+    <div class="furniture">
+      <div class="desk"></div>
+      <div class="chair">
+        <div class="chair-leg"></div>
+        <div class="chair-leg"></div>
+        <div class="chair-back"></div>
+        <div class="chair-seat"></div>
+      </div>
+    </div>
+    
+    <div class="boy" id="boy">
+      <div class="boy-hair"></div>
+      <div class="boy-head"></div>
+      <div class="boy-torso"></div>
+      <div class="boy-arm-left"></div>
+      <div class="boy-arm-right"></div>
+      <div class="boy-leg-left"></div>
+      <div class="boy-leg-right"></div>
+    </div>
+  </section>
+
+  <script>
+    // Wait for DOM to load
+    document.addEventListener('DOMContentLoaded', () => {
+      const boy = document.getElementById('boy');
+      const hero = document.querySelector('.hero');
+      
+      // Calculate target position (chair location)
+      const chairPosition = hero.offsetWidth * 0.35; // 35% from left
+      const startPosition = -120; // Off-screen right
+      
+      // Timeline for auto-play animation
+      const tl = gsap.timeline({
+        onComplete: () => {
+          // Freeze on sitting state
+          boy.classList.remove('walking');
+        }
+      });
+
+      // STATE 1: Walk from right to chair (0% - 60%)
+      tl.to(boy, {
+        duration: 2.4,
+        x: chairPosition + 0,
+        ease: "power2.inOut",
+        onStart: () => {
+          boy.classList.add('walking');
+        }
+      })
+      
+      // STATE 2: Turn around (60% - 75%)
+      .to(boy, {
+        duration: 0.6,
+        rotationY: 180,
+        ease: "power3.inOut",
+        onUpdate: () => {
+          boy.classList.remove('walking');
+        }
+      }, "+=0.1")
+      
+      // STATE 3: Sit down with 45° front-left view (75% - 100%)
+      .to(boy, {
+        duration: 0.8,
+        y: 15, // Snap into chair
+        rotationY: -45, // Front-left 45° view
+        rotationX: 10,
+        ease: "power3.out",
+        onStart: () => {
+          boy.classList.add('sitting');
+        }
+      });
+    });
+  </script>
+</body>
+</html>
